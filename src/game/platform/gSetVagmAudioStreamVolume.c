@@ -9,26 +9,24 @@ extern void gApplyStreamChannelMix(s32 channel, s32 left, s32 right) __asm__("fu
 void gSetVagmAudioStreamVolume(s32 volume) __asm__("func_80024730");
 
 /**
- * @brief Applies a common playback level and stereo or mono panning to the two stream channels.
+ * @brief Applies a playback volume to the two VAGM stream channels with stereo or mono panning.
  *
- * @param volume Playback volume applied to both stream channels via gApplyStreamChannelMix.
+ * @param volume Level passed unchanged to both channels of gApplyStreamChannelMix.
  * @return Nothing.
  *
- * @par Confirmed mechanics
- * Tests the stream command state, then calls the mode query. Passes the input level to channels
- * 0 and 1, with pans 0 and 0x7F in stereo or 0x40 for each in mono.
+ * @par Calls
+ * gGetStereoSoundMode (func_800451E0) when D_8009F648 is nonzero, then
+ * gApplyStreamChannelMix(0, volume, 0) and gApplyStreamChannelMix(1, volume, 0x7F)
+ * in stereo, or gApplyStreamChannelMix(0, volume, 0x40) and
+ * gApplyStreamChannelMix(1, volume, 0x40) in mono.
  *
- * @par Globals
- * Reads gStreamCommandState. Callees read the sound mode and apply mixer changes.
+ * @par Side effects
+ * Updates both stream channel mixes when D_8009F648 is nonzero; a zero command
+ * state skips the mode query and both mixes. This is where the sound settings
+ * path updates the playing VAGM stream.
  *
  * @par Callers
- * Direct calls from func_800451B4, func_80045238.
- *
- * @par Role and path
- * The sound settings path updates the playing VAGM stream here.
- *
- * @par Unknown
- * The channel setter handles any clamping.
+ * func_800451B4, func_80045238 (asm/us/main.s).
  */
 void gSetVagmAudioStreamVolume(s32 volume)
 {
