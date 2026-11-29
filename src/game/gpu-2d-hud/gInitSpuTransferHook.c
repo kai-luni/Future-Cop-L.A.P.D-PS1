@@ -35,6 +35,13 @@ void gInitSpuTransferHook(void) __asm__("func_800211FC");
  * D_8009F998, D_8009FA34 and D_8009FAD0, and sets gInitDoneFlag (D_8009F9C8)
  * to 1.
  *
+ * @par Environment path
+ * Not on the draw path: it hooks the transfer callback of the sound side. It
+ * installs the hook at D_8002139C through func_80098FB8, keeps the previous
+ * callback and transfer mode, disables transfers by setting mode 0 and clears
+ * the four queue state words. Called once during stream initialisation by
+ * func_8002333C; func_80021250 undoes it.
+ *
  * @par Callers
  * func_8002333C (gInitCvkStreamSubsystem); func_80021250
  * (gShutdownSpuTransferQueue) undoes the hook.
