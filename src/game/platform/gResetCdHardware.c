@@ -12,36 +12,31 @@ void gResetCdHardware(void) __asm__("func_8008F6D8");
 
 
 /**
- * @brief Clears pending CD-ROM hardware interrupts and resets CD status and bus delay.
+ * @brief Resets the CD-ROM hardware: acknowledges pending interrupt bits, resets the software CD state and the bus delay.
  *
- * Selects CD register bank 1 via D_8009CB6C (0x1F801800) and loops acknowledging and
- * masking bits 0..2 in D_8009CB78/D_8009CB74 (0x1F801803/02) until clear, then
- * resets software state D_8009CB84[0..2], bank 0, and bus timing D_8009CB7C (0x1F801020).
+ * Selects CD register bank 1, then loops while the request register has any of bits 0..2 set,
+ * acknowledging each iteration with a write of 7 to the request and parameter registers.
+ * Afterwards resets the software state bytes D_8009CB84 to {2, 0, 0}, selects bank 0, clears
+ * the request register and writes 0x1325 to the COM access delay register.
  *
  * @param void No parameters.
+ * @return void.
  *
  * @par Globals
- * D_8009CB6C (0x1F801800), D_8009CB74 (0x1F801802), D_8009CB78 (0x1F801803), D_8009CB7C (0x1F801020) - CD/bus MMIO pointers; D_8009CB84 - 3-byte CD state.
- *
- * @par Control flow
- * Sets bank 1, spins while (*D_8009CB78 & 7) != 0 writing 1/7/7, then writes state[2]=state[1]=0, state[0]=2, bank 0, *D_8009CB78=0, and *D_8009CB7C=0x1325.
+ * D_8009CB6C (index/status), D_8009CB74 (parameter), D_8009CB78 (request) and D_8009CB7C (COM
+ * delay) are MMIO register pointers (retail targets 0x1F801800/02/03 and 0x1F801020);
+ * D_8009CB84 is the 3-byte software CD state.
  *
  * @par Calls
  * None.
  *
  * @par Side effects
- * Writes PS1 CD-ROM MMIO registers 0x1F801800..03, COM_DELAY 0x1F801020 = 0x1325, and D_8009CB84[0..2].
+ * Writes the CD-ROM MMIO registers through the pointer globals, D_8009CB84[0..2] and the COM
+ * delay word.
  *
  * @par Callers
- * Confirmed: func_8008E0B8 (0x8008E0C0), func_8008ECFC (0x8008EE20), func_8008EF7C (0x8008F0A0), func_8008F244 (0x8008F4FC), func_8008FAC8 (0x8008FBCC).
- *
- * @par Role and path
- * Selects CD-ROM register bank 1 via *gCdromIndexStatusPtr (D_8009CB6C) and
- * loops acknowledging pending interrupt bits in *gCdromRequestStatusPtr
- * (D_8009CB78) until clear. Resets gCdStateBytes[0..2] (D_8009CB84) to {2, 0,
- * 0}, selects bank 0, clears *gCdromRequestStatusPtr, and writes 0x1325 to
- * *gComAccessDelayPtr (D_8009CB7C). Driven by func_8008E0B8, func_8008ECFC,
- * func_8008EF7C, func_8008F244, and func_8008FAC8.
+ * func_8008E0B8 (0x8008E0C0), func_8008ECFC (0x8008EE20), func_8008EF7C (0x8008F0A0),
+ * func_8008F244 (0x8008F4FC), func_8008FAC8 (0x8008FBCC).
  */
 void gResetCdHardware(void)
 {

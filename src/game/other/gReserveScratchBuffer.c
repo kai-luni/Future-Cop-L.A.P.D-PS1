@@ -2,20 +2,26 @@ void gReserveScratchBuffer(void) __asm__("func_8004F08C");
 
 // Categories: Utilities > Stub
 /**
- *  @brief Creates a local buffer referenced by an empty assembly statement.
+ * @brief Reserves a 16-byte local scratch buffer via an empty assembly statement.
  *
- *  The 16-byte buffer is passed as an input operand to volatile inline
- *  assembly, but the assembly contains no instructions.
- *  @par Globals
- *  None referenced.
- *  @par Control flow
- *  Executes the empty assembly statement without branching.
- *  @par Calls
- *  None.
- *  @par Side effects
- *  No externally visible state is changed by the source.
- *  @par Callers
- *  Unknown: no direct callers are listed.
+ * The buffer is passed as an input operand to a volatile inline asm statement that contains
+ * no instructions, so the call changes no state but still reserves the stack space in the
+ * retail layout.
+ *
+ * @param void No parameters.
+ * @return void.
+ *
+ * @par Globals
+ * None.
+ *
+ * @par Calls
+ * None.
+ *
+ * @par Side effects
+ * None.
+ *
+ * @par Callers
+ * None: no direct call sites in asm/us/main.s.
  */
 void gReserveScratchBuffer(void)
 {
