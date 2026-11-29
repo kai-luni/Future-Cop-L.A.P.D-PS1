@@ -149,6 +149,14 @@ static void test_set_sound_channel_mix(void)
     FCK_EQ(spu_cmd.unk08, 0, "zero first level stored");
     FCK_EQ(spu_cmd.unk0A, -9, "negative second level stored too");
     FCK_EQ(spu_cmd.unk14, 0x20, "pitch word stored again");
+
+    /* A zero pitch word is nonnegative: bit 0x10 is set and +0x14 stores 0. */
+    mix.unk00 = 0;
+    lvl_out0 = -1;
+    lvl_out1 = -1;
+    gSetSoundChannelMix(2, &mix);
+    FCK_EQ(spu_cmd.unk04, 0x10, "zero pitch word still sets bit 0x10");
+    FCK_EQ(spu_cmd.unk14, 0, "zero pitch word stored at +0x14");
 }
 
 static void test_queue_sound_channel_shutdown(void)
@@ -234,9 +242,15 @@ static void test_unregister_sound_bank(void)
     FCK_EQ(release_index, 4, "release helper gets index 4");
     FCK_CHECK(bank_slots[4] == 0, "cell at index == bankCount cleared");
 
+    /* Index 0 with a valid table is accepted: the guard is index < 0, not index < 1. */
+    gUnregisterSoundBank(0);
+    FCK_EQ(release_calls, 3, "index 0 is accepted");
+    FCK_EQ(release_index, 0, "release helper gets index 0");
+    FCK_CHECK(bank_slots[0] == 0, "cell 0 cleared");
+
     gSoundSystem.banks = 0;
     gUnregisterSoundBank(0);
-    FCK_EQ(release_calls, 2, "null bank table rejected even for index 0");
+    FCK_EQ(release_calls, 3, "null bank table rejected even for index 0");
     gSoundSystem.banks = bank_slots;
 }
 
