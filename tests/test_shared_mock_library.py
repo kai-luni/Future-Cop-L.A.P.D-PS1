@@ -56,6 +56,13 @@ KNOWN_LOCAL = {
     # not part of the unification.
     ("stubs.c", "func_80092F38"),
     ("stubs.c", "func_80092C8C"),
+    # leaf_vsound_r5 exercises func_80046C84 (the SE trigger) as a real unit, so
+    # it cannot link mocks/sound_mock.o: that object defines func_80046C84 as
+    # well, and the linker would silently bind the calls to the stand-in instead
+    # of the original. The harness therefore carries its own stereo-mode getter
+    # so it can assert that the query precedes the two channel mixes in its own
+    # ordered log. The real fix is a per-symbol opt-out in sound_mock.c.
+    ("leaf_vsound_r5_harness.c", "func_800451E0"),
 }
 
 

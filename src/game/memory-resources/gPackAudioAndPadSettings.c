@@ -13,27 +13,26 @@ void gPackAudioAndPadSettings(u8 *arg0) __asm__("func_80080A5C");
 
 
 /**
- * @brief Snapshots current audio volumes, option bytes, and device settings into a save/option sub-block.
+ * @brief Packs the current audio and pad options into a save/option block.
  *
- * Reads four sound volume/mixer getters, two global option bytes, and two entries from the controller/device table via func_8001EB2C, packing the 8 resulting bytes into arg0 + 0x04..0x0B.
+ * Stores the four volume/mode getters, the two preset bytes and the two
+ * rumble flags as the eight bytes arg0[4]..arg0[0xB].
  *
- * @param arg0 Destination block; bytes +0x04..+0x0B are overwritten.
- *
- * @par Globals
- * D_8009FA98 - option byte written to arg0[8]. D_8009FA99 - byte array whose index 0 is written to arg0[9].
- *
- * @par Control flow
- * Straight-line sequence of six getter calls and two global byte loads; no branches or loops.
+ * @param arg0 Destination block; bytes +0x04..+0x0B are overwritten, every
+ *            other byte is left untouched.
  *
  * @par Calls
- * func_8004522C, func_80045288, func_800452C8, func_800451E0 - supply music, SFX, stream, and fourth audio bytes for +0x04..+0x07.
- * func_8001EB2C - reads byte +0x17 from device/controller table slots 0 and 1 into +0x0A and +0x0B.
+ * gGetMusicVolume (func_8004522C), gGetVagmVolumeSetting (func_80045288),
+ * gGetVoiceVolume (func_800452C8), gGetStereoSoundMode (func_800451E0), then
+ * gIsPadRumbleEnabled (func_8001EB2C) for ports 0 and 1, in that order.
  *
  * @par Side effects
- * Overwrites arg0[4] through arg0[0xB].
+ * Overwrites arg0[4] through arg0[0xB] only; the getters and the two global
+ * byte loads (D_8009FA98, D_8009FA99) are read-only.
  *
  * @par Callers
- * Confirmed: func_80080B70 (0x80080BB4 for header options at +0x40C and 0x80080BDC for profile record audio block at +0x474).
+ * func_80080B70 (gSaveSelectedProfileToCard), which calls it with the save
+ * image + 0x40C and with the profile record + 0x474.
  */
 void gPackAudioAndPadSettings(u8 *arg0)
 {

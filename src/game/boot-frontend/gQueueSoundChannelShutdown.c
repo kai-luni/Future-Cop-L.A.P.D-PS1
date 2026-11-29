@@ -22,28 +22,22 @@ extern void gFlushSoundChannelUpdates(void) __asm__("func_80021E1C");
 void gQueueSoundChannelShutdown(void) __asm__("func_80021F3C");
 
 /**
- * @brief Queues all configured sound channels for shutdown and flushes the sound-channel
- * updates.
+ * @brief Queues all configured sound channels for key-off and flushes the pending
+ * sound-channel updates.
  *
  * @param void No parameters.
  * @return Nothing.
  *
- * @par Confirmed mechanics
- * ORs 1 shifted by each record's +0x0C channel number, using 0x1C-byte records, then calls
- * func_80021AB4 and gFlushSoundChannelUpdates.
+ * @par Calls
+ * func_80021AB4 with the combined mask, then gFlushSoundChannelUpdates.
  *
- * @par Globals
- * Reads the channel count and array in gSoundSystem. The first callee ORs the mask into
- * gSoundSystem +0x18.
+ * @par Side effects
+ * ORs 1 shifted by each record's +0x0C channel number into one mask over the
+ * channelCount 0x1C-byte records in gSoundSystem; func_80021AB4 stores that mask at
+ * gSoundSystem +0x18. Every configured record contributes, regardless of its status word.
  *
  * @par Callers
- * Direct calls from gShutdownSoundSystem (func_80021C80).
- *
- * @par Role and path
- * The shutdown sequence flushes the combined channel mask before closing the SPU DMA event.
- *
- * @par Unknown
- * The routine does not filter channels by the status in each record.
+ * gShutdownSoundSystem (func_80021C80).
  */
 void gQueueSoundChannelShutdown(void)
 {

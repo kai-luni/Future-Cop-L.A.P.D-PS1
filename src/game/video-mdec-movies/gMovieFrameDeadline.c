@@ -7,26 +7,23 @@ extern s32 gDivSigned64(u32 lo, u32 hi, s32 a, s32 b) __asm__("func_800966B0");
 /**
  * @brief Converts a movie video chunk index into a playback pacing threshold in stream units.
  *
- * When gMovieAudioState->unk7B74 != 1, returns arg0 << 10; when it equals 1, computes the 64-bit
- * unsigned product arg0 * 0x271000 via multu and divides it by 0xBB5 (2997) via func_800966B0.
- *
  * @param arg0 Video frame/chunk counter index.
- * @return Pacing threshold compared against gMovieAudioClockRead() in gMovieStreamDemux.
+ * @return arg0 << 10 when gMovieAudioState->unk7B74 != 1; otherwise the quotient of the
+ *         unsigned 64-bit product arg0 * 0x271000 (multu) by 0xBB5 (2997), computed as
+ *         func_800966B0(lo, hi, 0xBB5, 0).
  *
  * @par Globals
- * gMovieAudioState - video/audio stream decoder state (reads mode word at +0x7B74).
- *
- * @par Control flow
- * Single branch on gMovieAudioState->unk7B74 != 1 returning arg0 << 10 vs 64-bit division via func_800966B0.
+ * gMovieAudioState (D_8009F4D8) - mode word at +0x7B74 selects the branch.
  *
  * @par Calls
- * func_800966B0 - performs 64-bit division of (arg0 * 0x271000) by 0xBB5 (2997).
+ * func_800966B0 gDivSigned64 - only on the mode-1 path.
  *
  * @par Side effects
- * None observed.
+ * None.
  *
  * @par Callers
- * Confirmed: gMovieStreamDemux (0x80087CA4, computes frame presentation deadline before polling gMovieAudioClockRead) / Likely: none / Unknown: none.
+ * Confirmed: gMovieStreamDemux (func_800879DC), which spins on gMovieAudioClockRead()
+ * until it reaches the returned deadline before presenting the frame.
  */
 s32 gMovieFrameDeadline(u32 arg0) __asm__("func_80086F58");
 

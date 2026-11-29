@@ -23,25 +23,31 @@ void gStartSpuReadDma(u32 arg0, u32 arg1, u32 arg2) __asm__("func_800973B4");
 
 
 /**
- *  @brief Configures hardware fields and starts a control operation.
+ * @brief Starts an SPU read DMA transfer: updates two SPU control fields and
+ *        programs the DMA channel 4 (SPU) registers in a fixed sequence.
  *
- *  Writes a 16-bit hardware field, sets control bits, and programs three
- *  global pointer targets with an address, a shifted value, and a control word.
- *  @param arg0 Value written to the first control target.
- *  @param arg1 Value truncated to the hardware field at offset 0x1A6.
- *  @param arg2 Value shifted left 16 bits and combined with 0x10.
- *  @par Globals
- *  D_8009EEA4 points to hardware fields; D_8009EEA8, D_8009EEAC, and
- *  D_8009EEB0 point to control targets; D_8009EEF4 is set to one.
- *  @par Control flow
- *  Performs the writes and helper calls in a fixed sequence without branches.
- *  @par Calls
- *  gSpuBusyWait is called twice around the field update and shift;
- *  func_80097968 is called before the control targets are written.
- *  @par Side effects
- *  Modifies hardware fields, control targets, and D_8009EEF4.
- *  @par Callers
- *  Unknown: no direct callers are listed.
+ * gSpuRegBasePtr (D_8009EEA4) holds 0x1F801C00, the SPU register block base
+ * (psx-spx), so +0x1A6 and +0x1AA are the registers at 0x1F801DA6 and
+ * 0x1F801DAA. D_8009EEA8/D_8009EEAC/D_8009EEB0 point at the DMA4 MADR/BCR/CHCR
+ * cells 0x1F8010C0/0x1F8010C4/0x1F8010C8 (psx-spx DMA register map).
+ *
+ * @param arg0 Stored verbatim to the DMA4 memory-address cell (MADR).
+ * @param arg1 Truncated to 16 bits and stored at +0x1A6 of the SPU register
+ *            block.
+ * @param arg2 Shifted left 16 bits; (arg2 << 16) | 0x10 is stored to the
+ *            DMA4 block-control cell (BCR).
+ *
+ * @par Calls
+ * gSpuBusyWait (func_80097990) twice and gSetSpuDmaReadTiming (func_80097968)
+ * once, in the order wait, wait, timing.
+ *
+ * @par Side effects
+ * Writes the +0x1A6 and +0x1AA SPU fields (the latter OR-ed with 0x30),
+ * the DMA4 MADR/BCR/CHCR cells, and sets gSetupGuard (D_8009EEF4) to 1 with
+ * the fixed channel-control word 0x01000200.
+ *
+ * @par Callers
+ * Unknown: no direct callers are identified in the decompiled tree.
  */
 void gStartSpuReadDma(u32 arg0, u32 arg1, u32 arg2)
 {

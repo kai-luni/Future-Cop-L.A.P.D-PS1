@@ -3,25 +3,23 @@
 void gNoOpCdReadCompletion(void) __asm__("func_8001C60C");
 
 /**
- * @brief Provides an empty completion callback for the CD read path.
+ * @brief Empty completion callback for the CD read path.
+ *
+ * The body is empty, so the compiled unit is a bare `jr $ra` with a nop in
+ * the delay slot: calling it does nothing.
+ *
  * @return Nothing.
  *
- * @par Confirmed mechanics
- * Contains JR $ra with a NOP in its delay slot. The address is taken at
- * 0x8001CEDC as gCdlLocToByteOffset plus 0x84.
+ * @par Calls
+ * None.
  *
- * @par Globals
- * No RAM globals accessed directly.
+ * @par Side effects
+ * None: no RAM globals are accessed and no memory is written.
  *
  * @par Callers
- * The retail listing has no direct call or tail jump to this entry.
- *
- * @par Role and path
- * The CD scheduler installs this callback when the incoming completion pointer
- * is null.
- *
- * @par Unknown
- * The callback ignores the request's context.
+ * No direct call or tail jump to this entry in the retail listing;
+ * func_8001CE54 (gStartCdFileRead) installs it as the completion callback
+ * (st->unk14) when the incoming callback pointer is null.
  */
 void gNoOpCdReadCompletion(void)
 {

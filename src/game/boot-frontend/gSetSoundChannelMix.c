@@ -12,27 +12,21 @@ void gSetSoundChannelMix(s32 index, struct Mix *mix) __asm__("func_800222CC");
 /**
  * @brief Submits the calculated voice volumes and optional pitch for a sound channel.
  *
- * @param index Index into the channel table.
- * @param mix Mix parameters, including an optional value, volume, and pan.
+ * @param index Index into the 0x1C-byte channel records behind gChannelTable.
+ * @param mix Mix parameters: word 0 optional pitch, word +4 level, word +8 pan.
  * @return Nothing.
  *
- * @par Confirmed mechanics
- * Indexes 0x1C-byte channel records and computes two levels with gComputeStereoVoiceLevels. A
- * nonnegative first mix value sets attribute bit 0x10. Either nonnegative level sets both
- * volume bits, then gSpuSetVoiceAttributesOne consumes the request.
+ * @par Calls
+ * gComputeStereoVoiceLevels with the record's sample pointer and the mix level/pan,
+ * then gSpuSetVoiceAttributesOne with the record's voice index and the built request.
  *
- * @par Globals
- * Reads gChannelTable, including the sample pointer and hardware voice index.
+ * @par Side effects
+ * Builds the request on the stack: voice mask 1 << voice index, attribute bit 0x10 plus
+ * the pitch word at +0x14 when mix word 0 is nonnegative, and bits 3 plus both levels at
+ * +0x08/+0x0A when either computed level is nonnegative. Reads gChannelTable.
  *
  * @par Callers
- * Direct calls from gApplyStreamChannelMix (func_8002283C), gUpdateVoiceChannelMix
- * (func_800243C4).
- *
- * @par Role and path
- * Applies live stream and sample mix changes at the SPU voice interface.
- *
- * @par Unknown
- * Channel bounds are the caller's responsibility.
+ * gApplyStreamChannelMix (func_8002283C), gUpdateVoiceChannelMix (func_800243C4).
  */
 void gSetSoundChannelMix(s32 index, struct Mix *mix) {
     s32 out[2];

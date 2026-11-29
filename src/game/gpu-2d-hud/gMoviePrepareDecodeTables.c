@@ -9,20 +9,18 @@ extern void gBuildMovieVlcTables(s32 arg0, s32 arg1, s32 arg2) __asm__("func_800
 extern void gMovieBuildDitherTables(void) __asm__("func_80085F1C");
 
 /**
- * @brief Hands the two decode parameters to the video decoder and marks it busy.
+ * @brief Rebuilds the decoder tables from the two preallocated VLC blocks, then the dither tables.
  *
- * @return Nothing.
+ * @par Calls
+ * func_80089A88 gBuildMovieVlcTables(D_8009F948, D_8009F94C, 0) - the zero third
+ * argument selects the default symbol table D_8009C560 in the callee; then
+ * func_80085F1C gMovieBuildDitherTables().
  *
- * @par Confirmed
- * func_80089A88(D_8009F948, D_8009F94C, 0) passes the two small-data words ($gp
- * offsets 0x734/0x738) with a zero, then func_80085F1C starts the decode step.
- *
- * @par Likely role
- * The pair (source address, length/count) of the next MDEC slice; the zero is
- * the mode or the "don't wait" flag.
+ * @par Side effects
+ * None directly; both callees fill their tables in place.
  *
  * @par Callers
- * The frame loop of the video playback path.
+ * Confirmed: gPrepareAndSubmitFrame (func_800259D8), in the non-UI frame path.
  */
 void gMoviePrepareDecodeTables(void) __asm__("func_80086134");
 
