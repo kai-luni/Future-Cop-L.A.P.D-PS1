@@ -13,24 +13,25 @@ void gWaitSio0TxReady(void) __asm__("func_8008AE44");
 
 
 /**
- *  @brief Waits until bit 1 of a status field is set.
+ * @brief Waits until the SIO0 status register reports TX ready (bit 1 set).
  *
- *  Polls a volatile status field through the global state pointer.
- *  The wait has no timeout or other exit condition.
- *  @par Globals
- *  D_8009C78C points to the structure containing the status field.
- *  @par Control flow
- *  Repeatedly reads status until its 0x2 bit is nonzero.
- *  @par Calls
- *  None.
- *  @par Side effects
- *  Performs repeated volatile reads and may wait indefinitely.
- *  @par Callers
- *  Confirmed: func_8008A6CC, func_8008BA34.
+ * Polls gSio0RegBasePtr->status & 2 in a loop with no timeout or other exit condition.
  *
- * @par Role and path
- * Spins on gSio0RegBasePtr->status & 2 until bit 1 (SIO0 TX ready) becomes
- * nonzero, with no timeout. Called by func_8008A6CC and func_8008BA34.
+ * @param void No parameters.
+ * @return void.
+ *
+ * @par Globals
+ * D_8009C78C points to the SIO0 register block; the u16 status field sits at offset 4
+ * (retail JOY_STAT 0x1F801044, whose bit 1 is the TX-ready flag per psx-spx).
+ *
+ * @par Calls
+ * None.
+ *
+ * @par Side effects
+ * Repeated volatile reads; may wait indefinitely if the bit never sets.
+ *
+ * @par Callers
+ * func_8008A6CC (0x8008A870), func_8008BA34 (0x8008BD44).
  */
 void gWaitSio0TxReady(void)
 {
