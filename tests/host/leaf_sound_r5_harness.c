@@ -34,11 +34,13 @@ struct SoundSystem {
     s32 channelCount;
     struct SoundChannelSlot *channels;
 };
+struct TaggedObject { u8 pad[0xD]; s8 tag; };
 
 /* Harness-owned D_ fixtures. */
 static struct Ch channel_table[4];
 struct Ch *gChannelTable __asm__("D_800A07B4");
 struct SoundSystem gSoundSystem __asm__("D_800A07A8");
+u8 gCvkSystemActive __asm__("D_8009F26C");
 
 /* Recording stand-ins for the callees of the units under test. */
 static s32 lvl_calls, lvl_a0, lvl_a1, lvl_a2, lvl_out0, lvl_out1;
@@ -81,9 +83,21 @@ void stub_gFlushSoundChannelUpdates(void)
     fck_record("func_80021E1C", 0, 0, 0);
 }
 
+static s32 release_calls, release_index;
+void stub_gReleaseSoundBankSpuHandle(s32 index) __asm__("func_80021998");
+void stub_gReleaseSoundBankSpuHandle(s32 index)
+{
+    release_calls++;
+    release_index = index;
+}
+
 /* Units under test. */
 extern void gSetSoundChannelMix(s32 index, struct Mix *mix) __asm__("func_800222CC");
 extern void gQueueSoundChannelShutdown(void) __asm__("func_80021F3C");
+extern void gUnregisterSoundBank(s32 index) __asm__("func_80021DAC");
+extern void gUpdateVoiceChannelMix(struct TaggedObject *object, s32 third, s32 second)
+    __asm__("func_800243C4");
+extern void gFlushSoundChannelsIfCvkActive(void) __asm__("func_80023314");
 
 static void test_set_sound_channel_mix(void)
 {
@@ -183,9 +197,113 @@ static void test_queue_sound_channel_shutdown(void)
     FCK_EQ(flush_calls, 1, "flush still called for an empty list");
 }
 
+static void test_unregister_sound_bank(void)
+{
+    static void *bank_slots[5];
+
+    /* @leaf 80021DAC source gUnregisterSoundBank.c: early return when bankCount < index, index < 0 or banks == 0 (index == bankCount is NOT rejected), otherwise func_80021998(index) then banks[index] = 0 */
+    LK_FUNC("func_80021DAC");
+    lk_fill(bank_slots, 0, sizeof(bank_slots));
+    bank_slots[0] = (void *)0x1000;
+    bank_slots[1] = (void *)0x2000;
+    bank_slots[2] = (void *)0x3000;
+    bank_slots[3] = (void *)0x4000;
+    bank_slots[4] = (void *)0x5000;
+    gSoundSystem.bankCount = 4;
+    gSoundSystem.banks = bank_slots;
+    release_calls = 0;
+
+    gUnregisterSoundBank(2);
+    FCK_EQ(release_calls, 1, "release helper called once");
+    FCK_EQ(release_index, 2, "release helper gets the index");
+    FCK_CHECK(bank_slots[2] == 0, "cleared table cell");
+    FCK_CHECK(bank_slots[0] == (void *)0x1000, "other cells untouched (0)");
+    FCK_CHECK(bank_slots[3] == (void *)0x4000, "other cells untouched (3)");
+
+    gUnregisterSoundBank(-1);
+    FCK_EQ(release_calls, 1, "negative index rejected before the call");
+    FCK_CHECK(bank_slots[0] == (void *)0x1000, "negative index clears nothing");
+
+    gUnregisterSoundBank(5);
+    FCK_EQ(release_calls, 1, "index above bankCount rejected");
+    FCK_CHECK(bank_slots[4] == (void *)0x5000, "rejected index clears nothing");
+
+    /* The guard is bankCount < index, so index == bankCount still proceeds. */
+    gUnregisterSoundBank(4);
+    FCK_EQ(release_calls, 2, "index == bankCount is not rejected");
+    FCK_EQ(release_index, 4, "release helper gets index 4");
+    FCK_CHECK(bank_slots[4] == 0, "cell at index == bankCount cleared");
+
+    gSoundSystem.banks = 0;
+    gUnregisterSoundBank(0);
+    FCK_EQ(release_calls, 2, "null bank table rejected even for index 0");
+    gSoundSystem.banks = bank_slots;
+}
+
+static void test_update_voice_channel_mix(void)
+{
+    struct TaggedObject object;
+
+    /* @leaf 800243C4 source gUpdateVoiceChannelMix.c: stack mix {-1, second, third} submitted with the signed +0x0D tag byte as channel index to gSetSoundChannelMix (linked unchanged) */
+    LK_FUNC("func_800243C4");
+    gChannelTable = channel_table;
+    lk_fill(channel_table, 0, sizeof(channel_table));
+    lk_fill(&object, 0, sizeof(object));
+    channel_table[2].unk00 = 0x55667788;
+    channel_table[2].unk0C = 3;
+    channel_table[0].unk00 = 0x99aabbcc;
+    channel_table[0].unk0C = 0;
+    object.tag = 2;
+    lvl_calls = 0;
+    spu_calls = 0;
+    lvl_out0 = 0x40;
+    lvl_out1 = 0x80;
+
+    /* third = 0x222 lands in mix element 2, second = 0x111 in element 1. */
+    gUpdateVoiceChannelMix(&object, 0x222, 0x111);
+    FCK_EQ(lvl_calls, 1, "real gSetSoundChannelMix reached the level helper");
+    FCK_EQ(lvl_a1, 0x111, "second argument is mix word +4 (level)");
+    FCK_EQ(lvl_a2, 0x222, "third argument is mix word +8 (pan)");
+    FCK_EQ(spu_calls, 1, "one SPU submit through the real callee");
+    FCK_EQ(spu_ch, 3, "tag byte selects channel record 2 and its voice 3");
+    FCK_EQ(spu_cmd.unk00, 8, "voice mask is 1 << 3");
+    FCK_EQ(spu_cmd.unk04, 3, "mix word 0 is -1, so no pitch bit, only volume bits");
+    FCK_EQ(spu_cmd.unk08, 0x40, "level stored from the helper output");
+    FCK_EQ(spu_cmd.unk0A, 0x80, "pan-side level stored from the helper output");
+
+    object.tag = 0;
+    gUpdateVoiceChannelMix(&object, -1, 0x7f);
+    FCK_EQ(lvl_a0, 0x99aabbcc, "tag 0 selects channel record 0");
+    FCK_EQ(lvl_a1, 0x7f, "second argument forwarded again");
+    FCK_EQ(lvl_a2, -1, "third argument forwarded again");
+    FCK_EQ(spu_ch, 0, "voice 0 of record 0 submitted");
+    FCK_EQ(spu_cmd.unk00, 1, "voice mask is 1 << 0");
+}
+
+static void test_flush_sound_channels_if_cvk_active(void)
+{
+    /* @leaf 80023314 source gFlushSoundChannelsIfCvkActive.c: gFlushSoundChannelUpdates called only when the gCvkSystemActive byte at D_8009F26C is nonzero */
+    LK_FUNC("func_80023314");
+    gCvkSystemActive = 0;
+    flush_calls = 0;
+    gFlushSoundChannelsIfCvkActive();
+    FCK_EQ(flush_calls, 0, "inactive CVK does not flush");
+
+    gCvkSystemActive = 1;
+    gFlushSoundChannelsIfCvkActive();
+    FCK_EQ(flush_calls, 1, "active CVK flushes once");
+
+    gCvkSystemActive = 0x80;
+    gFlushSoundChannelsIfCvkActive();
+    FCK_EQ(flush_calls, 2, "any nonzero byte flushes");
+}
+
 int main(void)
 {
     test_set_sound_channel_mix();
     test_queue_sound_channel_shutdown();
+    test_unregister_sound_bank();
+    test_update_voice_channel_mix();
+    test_flush_sound_channels_if_cvk_active();
     return lk_done("leaf_sound_r5");
 }
