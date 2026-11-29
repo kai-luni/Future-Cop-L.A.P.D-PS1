@@ -9,24 +9,24 @@ void gPlayPositionalSoundEffect(s32 id, s32 arg1, s32 arg2) __asm__("func_800472
 
 
 /**
- * @brief Plays a one-shot sound effect with explicit position/parameter
- *        arguments.
+ * @brief Plays the sound effect with the given id as a one-shot with caller-supplied position words.
  *
- * @param id Sound id resolved against D_800A1880 (limit 0x45).
- * @param arg1, arg2 Forwarded to the voice start (position/pan parameters).
+ * @param id Sound effect id, resolved against the SE table D_800A1880 with limit 0x45.
+ * @param arg1 Forwarded as the first word of gPlaySpatialSoundBankSlot (source x coordinate).
+ * @param arg2 Forwarded as the second word of gPlaySpatialSoundBankSlot (source z coordinate).
  * @return Nothing.
  *
- * @par Confirmed
- * func_80045494 resolves the slot; 0xFF (not found) aborts, otherwise
- * func_80046F9C(arg1, arg2, slot, 0, 1) starts the voice. Same table as
- * func_80046C84 but with caller-supplied parameters and mode 1.
+ * @par Calls
+ * gResolveSoundRecordIndex(id, D_800A1880, 0x45); on a slot other than 0xFF,
+ * gPlaySpatialSoundBankSlot(arg1, arg2, slot, 0, 1). Same table as
+ * func_80046C84 but with caller-supplied position words.
  *
- * @par Likely role
- * The parameterised SE trigger of the combat and effect handlers: the
- * arguments likely carry the 3D position or volume/pan of the source.
+ * @par Side effects
+ * Starts one sound effect voice when the id resolves; no call at all when it does not.
  *
  * @par Callers
- * func_80025CFC, func_8002F30C, func_8003E984, func_80041880, func_8005F6E8.
+ * func_80025CFC, func_8002F30C, func_8003E984, func_80041880, func_8005F6E8
+ * (asm/us/main.s).
  */
 void gPlayPositionalSoundEffect(s32 id, s32 arg1, s32 arg2)
 {

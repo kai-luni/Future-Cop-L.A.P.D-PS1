@@ -11,26 +11,26 @@ void gStopPortraitStreamAndVoice(void) __asm__("func_80029DD8");
 
 
 /**
- * @brief Performs guarded stream/voice teardown and resets playback state flags.
+ * @brief Stops the tracked portrait stream voice once and resets the playback state flags.
  *
- * Executes once while D_8009F69C is 0: sets the guard D_8009F69C = 1, invokes func_80023E84 to stop active stream audio and voices, zeroes D_8009F6C4 and D_8009F6C0, and updates D_8009F6B8 by clearing bit 0x20 and setting bit 0x08.
+ * Runs only while the guard byte D_8009F69C is 0.
  *
  * @param void No parameters.
- *
- * @par Globals
- * D_8009F69C - teardown guard flag; D_8009F6B8 - stream/state bitfield; D_8009F6C0 - latch/counter cleared; D_8009F6C4 - timeout/timer word cleared.
- *
- * @par Control flow
- * Single guard check on D_8009F69C == 0; straight-line body inside.
+ * @return Nothing.
  *
  * @par Calls
- * func_80023E84 - stops D_800A0A80 voices/handles and clears bit 0x10 of D_8009F6B8 via func_80029720.
+ * gStopTrackedSoundVoice (func_80023E84), which releases the tracked voice
+ * handle D_800A0A80 and calls gMarkPortraitVoiceStopped (func_80029720) to
+ * clear bit 0x10 of D_8009F6B8.
  *
  * @par Side effects
- * Sets D_8009F69C = 1, clears D_8009F6C0/D_8009F6C4, modifies D_8009F6B8, and tears down active stream voices via func_80023E84.
+ * Sets D_8009F69C = 1, clears D_8009F6C4 and D_8009F6C0, then reads D_8009F6B8
+ * after the stop call and rewrites it as (value & 0xDF) | 0x08, clearing bit
+ * 0x20 and setting bit 0x08. A set guard skips the whole body.
  *
  * @par Callers
- * Confirmed: func_80025B7C, func_80029974, func_80029A60, func_80029EB8, func_8002A26C.
+ * func_80025B7C, func_80029974, func_80029A60, func_80029EB8, func_8002A26C
+ * (asm/us/main.s).
  */
 void gStopPortraitStreamAndVoice(void)
 {

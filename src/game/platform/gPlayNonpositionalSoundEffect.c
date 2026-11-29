@@ -12,34 +12,27 @@ s32 gPlayNonpositionalSoundEffect(s32 id, s32 arg1) __asm__("func_80046C84");
 
 
 /**
- * @brief Plays a sound effect by id: looks the id up in the SE table and
- *        starts it on a free voice.
+ * @brief Plays the sound effect with the given id and returns its voice handle, or 0 when the id resolves to no record.
  *
- * @param id Effect id (e.g. 0x46/0x47 are the menu cursor sounds).
- * @param arg1 Playback parameter forwarded to the voice starter (pitch or
- *        priority, unconfirmed).
- * @return The voice handle, or 0 when the id is not in the table.
+ * @param id Sound effect id, resolved against the SE table D_800A1880 with limit 0x45.
+ * @param arg1 Playback parameter forwarded to gPlaySpatialSoundBankSlot as its fourth argument.
+ * @return The handle from gPlaySpatialSoundBankSlot, or 0 when gResolveSoundRecordIndex returns 0xFF.
  *
- * @par Confirmed
- * func_80045494(id, D_800A1880, 0x45) searches the 0x45-entry effect table;
- * a slot of 0xFF means "not found" and returns 0. Otherwise
- * func_80046F9C(0, 0, slot, arg1, 1) starts the effect and its result is
- * returned.
+ * @par Calls
+ * gResolveSoundRecordIndex(id, D_800A1880, 0x45); on a slot other than 0xFF,
+ * gPlaySpatialSoundBankSlot(0, 0, slot, arg1, 1), whose result becomes the return value.
  *
- * @par Likely role
- * The universal SE trigger of the game: every menu, HUD and entity handler
- * calls it for cursor moves, confirms, impacts and spawns.
- *
- * @par Unknown
- * The meaning of arg1 and of the trailing 1 in the voice starter.
+ * @par Side effects
+ * Starts one sound effect voice when the id resolves; no call at all when it does not.
  *
  * @par Callers
- * D_8007D27C (data reference), func_800260B8, func_800267C8, func_80027510,
- * func_8003E984, func_80047088, func_80049260, func_80055988, func_800588D4,
- * func_80058D78, func_8005A154, gWeaponFireDispatch, gWeaponSlotUpdate, func_8007A3AC,
- * func_8007A4CC, func_8007A7A0, func_8007AB0C, func_8007ABBC, func_8007B854,
- * func_8007C80C, func_8007C940, func_8007E1A4, func_8007F1F8, func_8007F618,
- * func_8008125C.
+ * 27 call sites in asm/us/main.s: func_800260B8, func_800267C8, func_800271A4,
+ * func_80027510, func_8003E984, func_80047088, func_80049260, func_80055988,
+ * func_800588D4, func_80058D78, func_8005A154, gWeaponFireDispatch
+ * (func_8006ACB0), gWeaponSlotUpdate (func_8006BA50), func_80078DD0,
+ * func_8007A3AC, func_8007A4CC, func_8007A7A0, func_8007AB0C, func_8007ABBC,
+ * func_8007B854, func_8007C80C, func_8007C940, func_8007D27C, func_8007E1A4,
+ * func_8007F1F8, func_8007F618, func_8008125C.
  */
 s32 gPlayNonpositionalSoundEffect(s32 id, s32 arg1)
 {
