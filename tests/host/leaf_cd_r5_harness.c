@@ -36,6 +36,14 @@ volatile u8 gCdStateBytes[8] __asm__("D_8009CB84");
 /* 80091254 gSetCdUseDmaFlag. */
 s32 gCdUseDmaFlag __asm__("D_8009C814");
 
+/* 8008AE44 gWaitSio0TxReady: serial port 0 base pointer; the unit reads the
+ * u16 status field at offset 4 of the pointed-to struct. */
+struct FcSioState {
+    u8 pad[4];
+    volatile u16 status;
+};
+struct FcSioState *gSio0RegBasePtr __asm__("D_8009C78C");
+
 /* ========================================================================
  * Units under test (prototypes from the units' own declarations)
  * ======================================================================== */
@@ -43,6 +51,9 @@ void gResetCdHardware(void) __asm__("func_8008F6D8");
 /* the unit declares this void(void); the retail stub is the usual exchange
  * (a0 = new value, v0 = previous one), like func_80091240 in leaf_cd_r3. */
 s32 gSetCdUseDmaFlag(s32 value) __asm__("func_80091254");
+void gSpuBusyWait(void) __asm__("func_80097990");
+void gWaitSio0TxReady(void) __asm__("func_8008AE44");
+void gReserveScratchBuffer(void) __asm__("func_8004F08C");
 
 /* ========================================================================
  * Freestanding plumbing (no libc): open("/dev/zero"), mmap, fork, wait4,
@@ -222,6 +233,104 @@ static void fc_state_reset(void)
 }
 
 /* ========================================================================
+ * SIO0 status cell in a second shared page plus the TX-ready transition the
+ * hardware performs: while the driver spins on status bit 1, an outside
+ * writer raises that bit (and only that bit) after a settle delay.
+ * ======================================================================== */
+struct FcSioCells {
+    struct FcSioState state;  /* D_8009C78C target */
+    volatile u32 stop;
+    volatile u32 ready;
+    volatile u32 go;          /* main arms one flip */
+    volatile u32 arm;         /* bits to OR into status */
+    volatile u32 spins;       /* helper settle delay before the flip */
+    volatile u32 flipped;     /* set together with the status change */
+};
+
+static volatile struct FcSioCells *fc_sio;
+static long fc_sio_pid;
+static int fc_sio_up;
+
+/* Runs in the forked helper: play the TX-ready handshake, nothing else. */
+static void fc_sio_helper(volatile struct FcSioCells *c)
+{
+    volatile u32 k;
+    c->ready = 1;
+    for (;;) {
+        if (c->stop) break;
+        if (c->go && !c->flipped) {
+            /* A real transmitter does not become ready within a few
+             * instructions; the settle delay keeps a unit that does not
+             * actually wait from seeing the bit too early. */
+            for (k = 0; k < c->spins; k++) {}
+            c->state.status |= (u16)c->arm;
+            c->flipped = 1;
+            c->go = 0;
+        }
+    }
+}
+
+static void fc_sio_start(void)
+{
+    long fd, addr;
+
+    fd = fcs_open_zero();
+    if (fd < 0) return;
+    addr = fcs_mmap(0, 0x1000, 3, 0x01, fd, 0);   /* RW, MAP_SHARED on /dev/zero */
+    if (addr <= 0) return;
+    fc_sio = (volatile struct FcSioCells *)addr;
+
+    fc_sio_pid = fcs_fork();
+    if (fc_sio_pid == 0) {
+        fc_sio_helper(fc_sio);
+        fcs_exit(0);
+        for (;;) {}
+    }
+    if (fc_sio_pid < 0) return;
+    fc_sio_up = 1;
+
+    gSio0RegBasePtr = (struct FcSioState *)&fc_sio->state;
+}
+
+static void fc_sio_stop(void)
+{
+    if (!fc_sio_up) return;
+    fc_sio->stop = 1;
+    fcs_waitpid(fc_sio_pid);
+    fc_sio_up = 0;
+}
+
+static void fc_sio_reset(void)
+{
+    fc_sio->state.status = 0;
+    fc_sio->go = 0;
+    fc_sio->arm = 0;
+    fc_sio->spins = 0;
+    fc_sio->flipped = 0;
+}
+
+static int fc_sio_ready(void)
+{
+    u32 i;
+    if (!fc_sio_up) return 0;
+    for (i = 0; i < 400000000u; i++) {
+        if (fc_sio->ready) break;
+    }
+    if (!fc_sio->ready) return 0;
+    fc_sio_reset();
+    fc_sio->arm = 2;
+    fc_sio->spins = 1000;
+    fc_sio->go = 1;
+    for (i = 0; i < 40000000u; i++) {
+        if (fc_sio->flipped) {
+            fc_sio_reset();
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* ========================================================================
  * Tests
  * ======================================================================== */
 
@@ -306,11 +415,99 @@ static void test_set_cd_use_dma_flag(void)
     FCK_EQ(gCdUseDmaFlag, 1, "DMA mode flag remains set");
 }
 
+static void test_spu_busy_wait(void)
+{
+    /* @leaf 80097990 source src/game/platform/gSpuBusyWait.c: 60-iteration volatile multiply loop (var1 = 0xD, var1 *= 0xD for var0 = 0..0x3B); no globals, no return value - pinned by termination and an intact caller frame */
+    LK_FUNC("func_80097990");
+    {
+        volatile s32 guard[2];
+        guard[0] = 0x12345678;
+        guard[1] = (s32)0x9ABCDEF0;
+        gCdUseDmaFlag = 0x55;
+        gSpuBusyWait();
+        FCK_EQ(guard[0], 0x12345678, "busy wait returns with the caller frame intact");
+        FCK_EQ(guard[1], (s32)0x9ABCDEF0, "second guard word intact");
+        FCK_EQ(gCdUseDmaFlag, 0x55, "no hidden global write");
+        gSpuBusyWait();
+        FCK_CHECK(1, "a second call also returns");
+        FCK_EQ(guard[0], 0x12345678, "frame still intact after the second call");
+    }
+}
+
+static void test_wait_sio0_tx_ready(void)
+{
+    /* @leaf 8008AE44 source src/game/platform/gWaitSio0TxReady.c: spins on gSio0RegBasePtr->status & 2 until bit 1 is set, no timeout; the helper raises exactly bit 1 from outside the loop */
+    LK_FUNC("func_8008AE44");
+    if (!fc_sio_ready()) {
+        FCK_CHECK(0, "SIO0 flip helper did not answer");
+        return;
+    }
+
+    /* Bit 1 already set: returns immediately, the helper never fires. */
+    fc_sio_reset();
+    fc_sio->state.status = 2;
+    gWaitSio0TxReady();
+    FCK_CHECK(1, "returns at once when bit 1 is already set");
+    FCK_EQ(fc_sio->state.status, 2, "status unchanged");
+    FCK_EQ(fc_sio->flipped, 0, "helper never fired on the ready path");
+
+    /* Bit 1 clear with all other bits set: the wait must end on the
+     * helper's flip, and the other bits must survive. */
+    fc_sio_reset();
+    fc_sio->state.status = 0xFFF0;
+    fc_sio->arm = 2;
+    fc_sio->spins = 2000000;
+    fc_sio->go = 1;
+    gWaitSio0TxReady();
+    FCK_EQ(fc_sio->state.status, 0xFFF2, "helper raised bit 1 only, other bits kept");
+    FCK_EQ(fc_sio->flipped, 1, "the wait ended on the helper's flip");
+
+    /* Bit 0 alone does not satisfy the wait: the mask is exactly bit 1. */
+    fc_sio_reset();
+    fc_sio->state.status = 1;
+    fc_sio->arm = 2;
+    fc_sio->spins = 2000000;
+    fc_sio->go = 1;
+    gWaitSio0TxReady();
+    FCK_EQ(fc_sio->state.status, 3, "bit 0 alone did not end the wait, bit 1 did");
+    FCK_EQ(fc_sio->flipped, 1, "waited for the flip despite bit 0 set");
+
+    /* Status 0: waits for the flip as well. */
+    fc_sio_reset();
+    fc_sio->state.status = 0;
+    fc_sio->arm = 2;
+    fc_sio->spins = 2000000;
+    fc_sio->go = 1;
+    gWaitSio0TxReady();
+    FCK_EQ(fc_sio->state.status, 2, "flip from zero status ends the wait");
+    FCK_EQ(fc_sio->flipped, 1, "waited from zero status");
+}
+
+static void test_reserve_scratch_buffer(void)
+{
+    /* @leaf 8004F08C source src/game/other/gReserveScratchBuffer.c: 16-byte local buffer passed to an empty volatile asm statement; no globals, no return - pinned by termination and an intact caller frame */
+    LK_FUNC("func_8004F08C");
+    {
+        volatile s32 guard[2];
+        guard[0] = 0x0BADF00D;
+        guard[1] = 0x2468ACE0;
+        gReserveScratchBuffer();
+        FCK_CHECK(1, "empty-asm stub returns");
+        FCK_EQ(guard[0], 0x0BADF00D, "caller frame intact");
+        FCK_EQ(guard[1], 0x2468ACE0, "second guard word intact");
+    }
+}
+
 int main(void)
 {
     fc_cd_start();
+    fc_sio_start();
     test_reset_cd_hardware();
-    fc_cd_stop();
     test_set_cd_use_dma_flag();
+    test_spu_busy_wait();
+    test_wait_sio0_tx_ready();
+    test_reserve_scratch_buffer();
+    fc_sio_stop();
+    fc_cd_stop();
     return lk_done("leaf_cd_r5");
 }
