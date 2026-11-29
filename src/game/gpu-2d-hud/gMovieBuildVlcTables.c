@@ -7,20 +7,21 @@ extern u8 gDefaultSymbolTable[] __asm__("D_8009C560");
 extern void gBuildMovieVlcTables(u32, u32, void *) __asm__("func_80089A88");
 
 /**
- * @brief Builds the VLC decoding tables from the saved table blocks,
- *        with an optional symbol source.
+ * @brief Builds the VLC decoding tables in the two saved table blocks.
  *
- * @param arg0 Symbol source (0x60 bytes); null selects the default
- *             D_8009C560.
+ * @param arg0 Symbol source (0x60 bytes); null selects the default D_8009C560.
  * @return Nothing.
  *
- * @par Confirmed
- * func_80089A88(gMovieVlcTableA, gMovieVlcTableB, arg0 or D_8009C560): the two
- * globals hold table blocks A and B, the callee builds the Huffman
- * lookup tables (block A's length table lives at +0x2000).
+ * @par Calls
+ * func_80089A88 gBuildMovieVlcTables(gMovieVlcTableA, gMovieVlcTableB,
+ * arg0 != 0 ? arg0 : D_8009C560); the two globals hold table blocks A and B.
+ *
+ * @par Side effects
+ * None directly; the callee fills the Huffman lookup tables in both blocks.
  *
  * @par Callers
- * gMovieStreamDemux.
+ * Confirmed: gMovieStreamDemux (func_800879DC), on the 0x564C4330 ("VLC0") stream
+ * chunk with the chunk payload + 8 as symbol source.
  */
 void gMovieBuildVlcTables(void *arg0) __asm__("func_80089A40");
 

@@ -535,8 +535,7 @@ host-leaf-formats-graphics:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_formats_graphics
 
 # Hardware-free tranche 1 leaf suite (25 unchanged original functions); missing tools fail.
-.PHONY: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-vsound-r5
-check: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-vsound-r5
+.PHONY: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-vsound-r5 check: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-movie-r5
 
 host-leaf-hw-free-a:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_hw_free_a
@@ -624,8 +623,4 @@ host-leaf-ai-r4:
 host-leaf-res-r4:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_res_r4
 
-# Round 5, voice/stream sound effects (platform) band: nonpositional and
-# positional SE triggers, pending session blip, portrait stream/voice teardown,
-# VAGM stream volume (5 unchanged original functions, callees stubbed); missing tools fail.
-host-leaf-vsound-r5:
-	$(PYTHON) tools/host_leaf_suite.py report leaf_vsound_r5
+# Round 5, voice/stream sound effects (platform) band: nonpositional and # positional SE triggers, pending session blip, portrait stream/voice teardown, # VAGM stream volume (5 unchanged original functions, callees stubbed); missing tools fail. host-leaf-vsound-r5: $(PYTHON) tools/host_leaf_suite.py report leaf_vsound_r5 movie decode/audio movie audio halt, frame deadline, VLC table build, decode-table prepare, movie buffer alloc host-leaf-movie-r5: leaf_movie_r5
