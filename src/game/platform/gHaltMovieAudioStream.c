@@ -16,26 +16,22 @@ extern void gSpuSetVoiceKey(s32, u32) __asm__("func_80098C68");
 extern u32 gUpdateSpuVoiceNoiseMask(s32, u32) __asm__("func_80098788");
 
 /**
- * @brief Halts stream playback in gMovieAudioState, keys off its voices, and resets SPU registers 0xCC/0xCD.
- *
- * Confirmed: clears gMovieAudioState->unk8 (+0x08), calls func_80098C68(0, unk7B64 | unk7B68) to key off both voice bitmasks, and calls func_80098788 with modes unk7B6C (+0x7B6C) and unk7B70 (+0x7B70) for voice masks unk7B64 (+0x7B64) and unk7B68 (+0x7B68).
- *
- * @param void No parameters.
+ * @brief Halts movie audio stream playback: clears the stream flag and silences its SPU voices.
  *
  * @par Globals
- * gMovieAudioState - 0x7B80-byte audio stream state (+0x08 cleared; +0x7B64/+0x7B68 voice masks and +0x7B6C/+0x7B70 modes read).
- *
- * @par Control flow
- * Straight-line clear of gMovieAudioState->unk8 followed by three unconditional SPU calls; no branches or loops.
+ * gMovieAudioState (D_8009F4D8) - audio stream state; +0x08 is cleared, +0x7B64/+0x7B68
+ * (voice masks) and +0x7B6C/+0x7B70 (noise modes) are read.
  *
  * @par Calls
- * func_80098C68 - keys off voice mask (unk7B64 | unk7B68) with mode 0; func_80098788 - drives SPU registers 0xCC/0xCD for unk7B64 and unk7B68.
+ * func_80098C68 gSpuSetVoiceKey(0, unk7B64 | unk7B68) keys off both voice masks;
+ * func_80098788 gUpdateSpuVoiceNoiseMask(unk7B6C, unk7B64) and
+ * gUpdateSpuVoiceNoiseMask(unk7B70, unk7B68) reset SPU registers 0xCC/0xCD for each mask.
  *
  * @par Side effects
- * Clears gMovieAudioState->unk8 (+0x08) and updates SPU voice key-off and register state via callees.
+ * Clears gMovieAudioState +0x08; updates SPU voice key-off and registers 0xCC/0xCD via the callees.
  *
  * @par Callers
- * Confirmed: gShutdownMovieAudio (0x80087760 in asm/us/main.s, audio stream shutdown) / Likely: none / Unknown: none.
+ * Confirmed: gShutdownMovieAudio (func_80087750), the audio stream shutdown path.
  */
 void gHaltMovieAudioStream(void) __asm__("func_800876EC");
 
