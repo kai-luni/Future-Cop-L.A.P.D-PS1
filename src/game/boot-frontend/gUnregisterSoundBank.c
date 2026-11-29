@@ -18,21 +18,16 @@ void gUnregisterSoundBank(s32 index) __asm__("func_80021DAC");
  * @param index Bank table index to process.
  * @return Nothing.
  *
- * @par Confirmed mechanics
- * Branches around the operation if the signed index is negative, exceeds the limit, or the
- * table pointer is null. Otherwise calls func_80021998 and zeroes the indexed word.
+ * @par Calls
+ * func_80021998(index) when the guard passes.
  *
- * @par Globals
- * Reads the limit and table pointer from gSoundSystem and clears one table cell.
+ * @par Side effects
+ * Returns without doing anything when bankCount < index, index < 0, or the bank table
+ * pointer is null; otherwise zeroes gSoundSystem.banks[index] after the call. The guard
+ * is strict, so index == bankCount still proceeds.
  *
  * @par Callers
- * Direct calls from func_800217A8, gUnloadCvkSoundBank (func_80023AB4).
- *
- * @par Role and path
- * The bank-release path uses this to drop the SPU allocation and remove its lookup entry.
- *
- * @par Unknown
- * The release helper determines whether a table cell has an allocated SPU handle.
+ * gUnloadAllSoundBanks (func_800217A8), gUnloadCvkSoundBank (func_80023AB4).
  */
 void gUnregisterSoundBank(s32 index)
 {
