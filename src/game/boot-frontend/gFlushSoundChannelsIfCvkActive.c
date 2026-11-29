@@ -13,22 +13,16 @@ void gFlushSoundChannelsIfCvkActive(void) __asm__("func_80023314");
  * @param void No parameters.
  * @return Nothing.
  *
- * @par Confirmed mechanics
- * Loads the enable byte at gp +0x58 and calls gFlushSoundChannelUpdates only when that byte is
- * nonzero.
+ * @par Calls
+ * gFlushSoundChannelUpdates when gCvkSystemActive is nonzero.
  *
- * @par Globals
- * Reads gCvkSystemActive.
+ * @par Side effects
+ * Reads the enable byte at D_8009F26C; no other state is touched.
  *
  * @par Callers
- * No direct JAL callers in the retail listing.
- *
- * @par Role and path
- * Registered as a screen-mode hook by gInitCvkStreamSubsystem and removed by gShutdownCvkSystem
- * through the retail alias gFlushSoundChannelsIfCvkActive.
- *
- * @par Unknown
- * The hook itself has no timing logic.
+ * No direct JAL callers; registered as a screen-mode hook via D_80023314 by
+ * gInitCvkStreamSubsystem (func_8002333C) and removed by gShutdownCvkSystem
+ * (func_80023478).
  */
 void gFlushSoundChannelsIfCvkActive(void)
 {
