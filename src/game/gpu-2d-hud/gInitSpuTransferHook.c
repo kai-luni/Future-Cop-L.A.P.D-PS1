@@ -17,31 +17,27 @@ void gInitSpuTransferHook(void) __asm__("func_800211FC");
 
 
 /**
- * @brief Initializes the subsystem's interrupt side: installs the
- *        callback, queries the mode and clears the state words.
+ * @brief Installs the SPU transfer hook and resets the transfer-queue state.
+ *
+ * Passes the per-frame hook at D_8002139C to gSpuSetTransferCallback and
+ * keeps its return value (the previous callback) in gSavedSpuTransferCallback;
+ * keeps the current transfer mode in gSavedSpuTransferMode, then disables
+ * transfers with gSpuSetTransferMode(0) and clears the queue words.
  *
  * @return Nothing.
  *
- * @par Confirmed
- * D_8009F9AC = gSpuSetTransferCallback(D_8002139C) - the callee stores the callback
- * address in D_8009EEDC; D_8009FA14 = gSpuGetTransferMode() (mode query over
- * D_8009EEC0); gSpuSetTransferMode(0) (disable form). D_8009FA80, D_8009F998,
- * D_8009FA34, D_8009FAD0 are zeroed, D_8009F9C8 = 1.
+ * @par Calls
+ * gSpuSetTransferCallback (func_80098FB8), gSpuGetTransferMode (func_80098F78)
+ * and gSpuSetTransferMode (func_80098F48) with 0, in that order.
  *
- * @par Likely role
- * D_8002139C is the per-frame hook the interrupt path dispatches; the
- * state words gate the asset/sprite processing.
+ * @par Side effects
+ * Sets D_8009F9AC and D_8009FA14 from the two getters, zeroes D_8009FA80,
+ * D_8009F998, D_8009FA34 and D_8009FAD0, and sets gInitDoneFlag (D_8009F9C8)
+ * to 1.
  *
  * @par Callers
- * func_8002333C.
- *
- * @par Environment path
- * Not on the draw path: it hooks the transfer callback of the sound side. It
- * installs the hook at 0x8002139C via func_80098FB8, keeps the previous
- * callback in D_8009F9AC and the previous mode in D_8009FA14, sets mode 0
- * through func_80098F48, zeroes four state words (gSlotIndexLimit, D_8009F998,
- * D_8009FA34, D_8009FAD0) and sets gInitDoneFlag to 1. Called by
- * func_8002333C; func_80021250 undoes it.
+ * func_8002333C (gInitCvkStreamSubsystem); func_80021250
+ * (gShutdownSpuTransferQueue) undoes the hook.
  */
 void gInitSpuTransferHook(void)
 {

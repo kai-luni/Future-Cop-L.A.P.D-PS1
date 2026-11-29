@@ -1,20 +1,24 @@
 // Categories: Platform > Assembly
 /* Handwritten function */
 /**
- *  @brief Defines a handwritten assembly entry point using two raw words.
+ * @brief Handwritten assembly entry point emitted as two raw words.
  *
- *  The source emits 0x19097350 and 0x004162B3 with instruction reordering disabled.
- *  Its intended role and complete runtime behavior are not established by the source.
- *  @par Globals
- *  No D_800xxxxx globals are named in the source.
- *  @par Control flow
- *  The first word encodes a conditional branch; its target is not shown.
- *  @par Calls
- *  No direct callees are listed.
- *  @par Side effects
- *  Not established by the source.
- *  @par Callers
- *  Unknown: no direct callers are listed.
+ * Emits .word 0x19097350 followed by .word 0x004162B3 with instruction
+ * reordering disabled. The first word bit-decodes as `blez $t0, +0x7350`
+ * (opcode 6, rs 8, offset 0x7350); the second word occupies its delay slot.
+ * The intended role of the pair is not established by the source.
+ *
+ * @par Globals
+ * No D_800xxxxx globals are named in the source.
+ *
+ * @par Calls
+ * No callees are emitted.
+ *
+ * @par Side effects
+ * Not established by the source.
+ *
+ * @par Callers
+ * Unknown: no direct callers are identified in the decompiled tree.
  */
 __asm__(
     ".set noreorder\n"
