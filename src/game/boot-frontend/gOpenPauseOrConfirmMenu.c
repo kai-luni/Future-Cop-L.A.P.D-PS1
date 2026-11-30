@@ -14,9 +14,11 @@ void gOpenPauseOrConfirmMenu(void) __asm__("func_8007F5D0");
  *
  *  Selects D_800A3838 only when D_8009FAC4 is zero and D_8009FA10 is nonzero.
  *  Otherwise it selects D_800A3808; both paths pass 1 as the second argument.
+ *  @param void No parameters.
+ *  @return Nothing.
  *  @par Globals
- *  D_8009FAC4 and D_8009FA10 control selection; D_800A3838 and
- *  D_800A3808 are the candidate buffers.
+ *  D_8009FAC4 and D_8009FA10 control selection (read only); D_800A3838 and
+ *  D_800A3808 are the candidate buffers (passed by pointer, not written).
  *  @par Control flow
  *  Branches on the two flags and makes one call on either path.
  *  @par Calls
