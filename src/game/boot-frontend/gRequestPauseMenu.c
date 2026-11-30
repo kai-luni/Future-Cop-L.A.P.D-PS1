@@ -11,6 +11,7 @@ extern void gOpenPauseOrConfirmMenu(void) __asm__("func_8007F5D0");
  *  Other input values leave the flag unchanged and skip the helper.
  *  The flag is set before the helper is called.
  *  @param a0 Value tested against 3.
+ *  @return Nothing.
  *  @par Globals
  *  D_8009F3E8 is set to 1 when a0 equals 3.
  *  @par Control flow
