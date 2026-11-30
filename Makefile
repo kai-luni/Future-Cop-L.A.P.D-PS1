@@ -535,8 +535,8 @@ host-leaf-formats-graphics:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_formats_graphics
 
 # Hardware-free tranche 1 leaf suite (25 unchanged original functions); missing tools fail.
-.PHONY: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-cd-r5 host-leaf-spu-r5 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-sound-r5
-check: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-cd-r5 host-leaf-spu-r5 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-sound-r5
+.PHONY: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-cd-r5 host-leaf-spu-r5 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-sound-r5 host-leaf-cleanup-r6
+check: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-cd-r5 host-leaf-spu-r5 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-sound-r5 host-leaf-cleanup-r6
 
 host-leaf-hw-free-a:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_hw_free_a
@@ -641,3 +641,8 @@ host-leaf-movie-r5:
 # unchanged original functions); missing tools fail.
 host-leaf-sound-r5:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_sound_r5
+
+# Round 6, cleanup and allocation wrappers (8 unchanged original
+# functions, callees stubbed); missing tools fail.
+host-leaf-cleanup-r6:
+	$(PYTHON) tools/host_leaf_suite.py report leaf_cleanup_r6
