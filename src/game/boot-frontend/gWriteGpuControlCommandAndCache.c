@@ -7,21 +7,18 @@ void gWriteGpuControlCommandAndCache(unsigned int value) __asm__("func_80094928"
 
 
 /**
- *  @brief Stores a word and records its low byte in a high-byte-indexed table.
+ * Writes a GP1 command and caches its low byte by command ID.
  *
- *  Writes value through a global pointer, then uses its high byte as an index.
- *  The indexed byte receives the low eight bits of value.
- *  @param value Word to store and split into table index and byte value.
- *  @par Globals
- *  D_8009DEC8 supplies the destination pointer; D_800A62C8 is the byte table.
- *  @par Control flow
- *  Performs both writes unconditionally, using inline assembly to form the table address.
- *  @par Calls
- *  None.
- *  @par Side effects
- *  Updates the pointed-to word and one byte of D_800A62C8.
- *  @par Callers
- *  Unknown: no direct callers are listed.
+ * @param value Full 32-bit command; bits 31:24 select the cache index.
+ * @par Globals
+ * Reads gGpuGp1PortPtr (D_8009DEC8) and uses D_800A62C8 as the cache base.
+ * @par Calls and side effects
+ * Makes no calls. Writes the full word through the GP1 pointer first, then
+ * writes bits 7:0 to the byte at D_800A62C8 + (value >> 24).
+ * The code combines the high relocation with the literal low offset 0x62C8;
+ * that offset is part of the base, not an additional table offset.
+ * @par Callers
+ * Unknown: address stored at 0x8009DDB8; no direct caller established.
  */
 void gWriteGpuControlCommandAndCache(unsigned int value)
 {
