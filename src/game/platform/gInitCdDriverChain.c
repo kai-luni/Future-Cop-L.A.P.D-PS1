@@ -13,14 +13,17 @@ void gInitCdDriverChain(void) __asm__("func_8008D784");
  * patches the CD subsystem base block (copies the three BIOS words into it and
  * flushes the cache). The order matters: the handlers must exist before the
  * block is written.
+ * @param void No parameters.
+ * @return Nothing.
  * @par Globals
  * None directly.
  * @par Control flow
  * Two straight calls.
  * @par Calls
- * func_8008DC40 - handler setup. func_8008DE20 - base block patch.
+ * func_8008DC40 - BIOS vector B0:0x4C dispatch (gBiosStopCard; no arguments passed).
+ * func_8008DE20 - CD kernel base-block patch: copies the three words D_8008DE90..D_8008DE9C into base+0x70 and flushes the cache (gPatchCdKernelBlock).
  * @par Side effects
- * Installs handlers and rewrites the CD base block.
+ * The card is stopped through the BIOS and the CD base block is rewritten by the callees; this unit writes no globals itself.
  * @par Callers
  * Unknown: no direct edge; part of the driver init chain.
  *
