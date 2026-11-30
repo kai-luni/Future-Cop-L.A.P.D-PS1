@@ -43,6 +43,7 @@ static struct {
 static struct {
     int count, step;
     s32 mode;
+    s32 parity_at_call;
 } submit_call;
 static struct {
     int count, step;
@@ -72,6 +73,7 @@ void record_submit_frame(s32 mode)
     submit_call.count++;
     submit_call.step = ++step;
     submit_call.mode = mode;
+    submit_call.parity_at_call = gSubScreenActive;
 }
 
 void record_load_assets(void) __asm__("func_80024EC8");
@@ -267,6 +269,7 @@ static void test_8001BBAC(void)
         gEndSubScreenFrame();
         FCK_EQ(submit_call.count, 1, "frame end called once");
         FCK_EQ(submit_call.mode, 0, "end mode 0");
+        FCK_EQ(submit_call.parity_at_call, cases[i].start, "callee sees the pre-increment parity");
         FCK_EQ(gSubScreenActive, cases[i].expect, "parity counter after the call");
     }
     FCK_EQ(load_call.count, 0, "no asset pass in the sub-screen path");
