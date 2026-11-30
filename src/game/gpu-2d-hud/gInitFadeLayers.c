@@ -7,15 +7,7 @@ extern void gSetGpuDrawOffset(s32 arg0) __asm__("func_80091F60");
 extern void func_8001BE68(void);
 void gInitFadeLayers(void) __asm__("func_8001BF78");
 
-void gInitFadeLayers(void)
-{
-    gSetGpuDrawOffset(0);
-    gLayerIndex = 2;
-    func_8001BE68();
-}
-
 /**
- * @fn void gInitFadeLayers(void)
  * @brief Initialises the fade/dimmer layer system with exactly two layers.
  *
  * @return Nothing.
@@ -34,6 +26,26 @@ void gInitFadeLayers(void)
  * count to two. The setup helper configures the draw and display environments
  * for both layers, including the layer blocks at D_800A06E0.
  *
+ * @par Likely role
+ * Prepares the two layers used for screen fades: func_8001C088 selects a
+ * layer and controls its enable state, func_8001C040 sets its colour,
+ * and func_800932F0 uploads the result. Boot sets both to black before
+ * the first frame.
+ *
+ * @par Role and path
+ * Boot initialization prepares the fade/display layers by resetting the
+ * draw offset, setting the layer count, and populating the layer blocks
+ * through func_8001BE68.
+ *
  * @par Callers
- * Boot initialization in func_80076EB0.
+ * Boot initialization in func_80076EB0 checks the return register even
+ * though this wrapper is void. The retail wrapper leaves the zero
+ * returned by func_8001BE68 in that register.
  */
+
+void gInitFadeLayers(void)
+{
+    gSetGpuDrawOffset(0);
+    gLayerIndex = 2;
+    func_8001BE68();
+}
