@@ -6,24 +6,21 @@ void gTakePadVblankFlag(void) __asm__("func_80089DE0");
 
 
 /**
- *  @brief Calls func_8008A5A8 without arguments.
+ * @brief Clears the pad VBlank IRQ flag through gTakePadVblankIrq.
  *
- *  This wrapper delegates its entire operation to the called function.
- *  The purpose of the delegated operation is not established here.
- *  @par Globals
- *  None accessed directly.
- *  @par Control flow
- *  Makes one unconditional call and returns.
- *  @par Calls
- *  func_8008A5A8 performs the delegated operation.
- *  @par Side effects
- *  Any effects of func_8008A5A8 are not specified by this source.
- *  @par Callers
- *  Unknown: no direct callers are listed.
+ * Takes no parameters and returns no value.
  *
- * @par Role and path
- * Thin wrapper that calls func_8008A5A8 to read and clear gPadVblankIrqFlag
- * (D_8009C790). No direct callers are present in the codebase.
+ * @par Globals
+ * None accessed directly. The callee reads and clears gPadVblankIrqFlag
+ * (D_8009C790).
+ *
+ * @par Side effects
+ * Calls gTakePadVblankIrq (func_8008A5A8) once with no arguments.
+ * The wrapper has a void interface; it does not expose the old flag value.
+ *
+ * @par Callers
+ * Unknown: no inbound edge in analysis/edges.json and no direct call or
+ * address reference found in asm/us/main.s.
  */
 void gTakePadVblankFlag(void)
 {

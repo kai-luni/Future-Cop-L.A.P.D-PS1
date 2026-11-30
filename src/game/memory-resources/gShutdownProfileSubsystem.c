@@ -6,18 +6,17 @@ extern void gFreeBlock(void *block) __asm__("func_800181D4");
 extern void gClearMcStatePtr(void) __asm__("func_80020600");
 
 /**
- * @brief Closes the profile save subsystem and releases both blocks allocated by
- *        func_8007F9CC().
+ * Shuts down the profile save subsystem.
  *
- * func_80020600() clears the memory-card manager pointer, then the manager block
- * at D_8009F92C + 0x904 and the 0x948-byte profile context are freed through
- * func_800181D4(). D_8009F92C keeps its stale value.
- *
- * @return Nothing.
- *
+ * @par Globals
+ * Reads gSaveProfileImage (D_8009F92C); does not clear that global.
+ * @par Calls and side effects
+ * First calls gClearMcStatePtr (func_80020600). Then passes the pointer
+ * stored at gSaveProfileImage +0x904 to gFreeBlock (func_800181D4), followed
+ * by gSaveProfileImage itself. The image must be valid; neither free is guarded.
  * @par Callers
- * func_80076A2C (boot, before the intro movie is drawn) and the unit at
- * 0x80078530.
+ * Confirmed: gGameMain (func_80076A2C, call at 0x80076B6C) and
+ * func_80078530 (call at 0x80078554).
  */
 void gShutdownProfileSubsystem(void) __asm__("func_8007FA48");
 

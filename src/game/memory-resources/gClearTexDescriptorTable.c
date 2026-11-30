@@ -6,26 +6,20 @@ void gClearTexDescriptorTable(void) __asm__("func_8005A290");
 
 
 /**
- * @brief Clears the loaded texture/effect descriptor table during subsystem reset.
+ * @brief Delegates texture descriptor teardown to gFreeTextureDescriptors.
  *
- * Wrapper invoking func_8005A220, which frees each D_8009F7D8[i] entry block and the D_8009F7D8 array itself, then zeroes D_8009F7D8 and entry count D_8009F7DC.
- *
- * @param void No parameters.
+ * Takes no parameters and returns no value.
  *
  * @par Globals
- * None directly; func_8005A220 frees and clears D_8009F7D8 and resets D_8009F7DC.
- *
- * @par Control flow
- * Single call to func_8005A220 and return.
- *
- * @par Calls
- * func_8005A220 - frees all D_8009F7D8 descriptor entries and zeroes D_8009F7D8/D_8009F7DC.
+ * None accessed directly. The callee reads D_8009F7D8 and D_8009F7DC.
  *
  * @par Side effects
- * Frees D_8009F7D8 and its entries via func_8005A220.
+ * Calls gFreeTextureDescriptors (func_8005A220) once with no arguments.
+ * When the table is non-NULL, the callee frees its entries and the table
+ * and clears the table pointer. The callee always zeros the entry count.
  *
  * @par Callers
- * Confirmed: func_80024D14 (0x80024D78, between-mission subsystem reset) / Likely: none / Unknown: none.
+ * Confirmed: gResetMissionSubsystems (func_80024D14), call at 0x80024D78.
  */
 void gClearTexDescriptorTable(void)
 {

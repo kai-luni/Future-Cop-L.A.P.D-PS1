@@ -11,26 +11,18 @@ void gFreeModelPairBlock(struct Unk6CA68 *object) __asm__("func_8006CA68");
 
 
 /**
- * @brief Frees a two-pointer mesh/effect wrapper and both of its sub-allocations.
+ * Frees two stored pointers, then the model pair itself.
  *
- * Releases object->first (+0x00), object->second (+0x04), and finally object itself via func_800181D4 (e.g. a Mesh struct allocated by func_8006C84C).
- *
- * @param object Pointer to a struct whose first two words (+0x00, +0x04) hold allocated buffer pointers.
- *
+ * @param object Valid pair whose first two words contain the member pointers.
  * @par Globals
- * None.
- *
- * @par Control flow
- * Unconditional straight-line sequence of three func_800181D4 calls.
- *
- * @par Calls
- * func_800181D4 - called for object->first, object->second, and object.
- *
- * @par Side effects
- * Returns three heap/pool allocations to the memory manager; does not null pointers prior to freeing object.
- *
+ * None directly.
+ * @par Calls and side effects
+ * Calls gFreeBlock (func_800181D4) with object->first (+0x00), object->second
+ * (+0x04), then object, in that order. This wrapper forwards null members too
+ * and does not clear either member.
  * @par Callers
- * Confirmed: func_8005E074 (0x8005E088, effect teardown) and func_8006E814 (0x8006E924, message 10 pooled effect mesh release).
+ * Confirmed: gFreeAttachedEffect (func_8005E074, call at 0x8005E088) and
+ * func_8006E814 (call at 0x8006E924).
  */
 void gFreeModelPairBlock(struct Unk6CA68 *object)
 {
