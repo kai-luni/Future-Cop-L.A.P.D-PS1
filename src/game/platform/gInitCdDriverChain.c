@@ -9,10 +9,10 @@ void gInitCdDriverChain(void) __asm__("func_8008D784");
 /**
  * @brief Runs the two CD driver init helpers in sequence.
  *
- * func_8008DC40 installs the driver's interrupt handlers, func_8008DE20 then
- * patches the CD subsystem base block (copies the three BIOS words into it and
- * flushes the cache). The order matters: the handlers must exist before the
- * block is written.
+ * func_8008DC40 is a bare BIOS B0:0x4C StopCard dispatch (gBiosStopCard; no
+ * interrupt handlers are installed), func_8008DE20 then patches the CD
+ * subsystem base block (copies the three BIOS words into it and flushes the
+ * cache).
  * @param void No parameters.
  * @return Nothing.
  * @par Globals
