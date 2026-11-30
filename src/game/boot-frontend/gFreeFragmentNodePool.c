@@ -8,26 +8,21 @@ void gFreeFragmentNodePool(void) __asm__("func_8004ABBC");
 
 
 /**
- * @brief Frees the 199-node effect/attachment pool buffer D_8009F79C and clears the pointer.
+ * @brief Releases the debris fragment pool allocation and clears its base pointer.
  *
- * Passes D_8009F79C (set alongside free-list head D_8009F798 to the 0x44C0-byte pool allocation in func_8004AB4C) to func_800181D4, then zeroes D_8009F79C.
- *
- * @param void No parameters.
+ * Takes no parameters and returns no value.
  *
  * @par Globals
- * D_8009F79C - base pointer to the 0x44C0-byte effect-node pool block (0x588($gp)), freed and set to 0.
- *
- * @par Control flow
- * Straight-line call to func_800181D4(D_8009F79C), store of 0 to D_8009F79C, and return.
- *
- * @par Calls
- * func_800181D4 - releases the 0x44C0-byte pool block.
+ * Reads and clears gNodePoolAllocation (D_8009F79C), the base of the
+ * 0x44C0-byte block allocated by gInitDebrisFragmentPool (func_8004AB4C).
+ * Does not reset the separate free-list head (D_8009F798).
  *
  * @par Side effects
- * Frees the D_8009F79C pool allocation and writes D_8009F79C = 0.
+ * Calls gFreeBlock once with the current value, even if NULL, then writes
+ * NULL to gNodePoolAllocation. A second invocation therefore passes NULL.
  *
  * @par Callers
- * Confirmed: func_80024D14 (0x80024D48, between-mission subsystem reset) / Likely: none / Unknown: none.
+ * Confirmed: gResetMissionSubsystems (func_80024D14), call at 0x80024D48.
  */
 void gFreeFragmentNodePool(void)
 {

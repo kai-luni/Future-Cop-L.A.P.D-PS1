@@ -4,23 +4,21 @@ void gResetFixedPools(void) __asm__("func_80077050");
 
 
 /**
- * @brief (Re)installs the three fixed-size memory pools with an 8-byte stride
- *        and zero entries.
+ * @brief Reinitializes the fixed-pool allocator with three empty pools.
  *
- * func_80017C68(8, 0, 8, 0, 8, 0) stores the argument pairs as
- * (size, count) for the three pools: D_8009F9D0 from (a5, a4), D_8009FA4C from
- * (a1, a0) and D_8009FAAC from (a3, a2) - all 8 bytes wide with a count of 0,
- * and rewrites the four words of the range table so that it spans nothing.
+ * Takes no parameters and returns no value.
  *
- * The pools are unusable in this state (the allocator requires a positive
- * count), so allocation mode 3 falls through to mode 1; the call is therefore
- * "reset the pool layer", not "provide memory".
+ * @par Globals
+ * None accessed directly. The callee resets the heap range table and its
+ * count and cursor, and replaces the three fixed-pool pointers.
  *
- * @return Nothing.
+ * @par Side effects
+ * Calls gInitHeapAndFixedPools (func_80017C68) with (8, 0, 8, 0, 8, 0):
+ * each of the three size/count pairs requests 8-byte slots and zero slots.
  *
  * @par Callers
- * func_80076A2C, before the render arena is allocated and once per frame
- * before the blits; func_80077088() undoes it.
+ * Confirmed: gGameMain (func_80076A2C), calls at 0x80076ACC (boot before
+ * allocating the render workspace) and 0x80076DC4 (before front-end blits).
  */
 void gResetFixedPools(void)
 {

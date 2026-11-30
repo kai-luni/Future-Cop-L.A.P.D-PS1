@@ -12,26 +12,21 @@ void gAllocSpawnRegistry(void) __asm__("func_80060E28");
 
 
 /**
- * @brief Allocates the 0x80-slot registry table behind D_8009F800.
+ * @brief Allocates and publishes an empty 128-slot spawn registry.
  *
- * The block is 0x204 bytes: a s32 count followed by 0x80 entry pointers. Entries are added by id, removed by id through func_8006158C and the table is released by func_80060E50; the fixed slot count shows this is the live-object registry of a mission, not a growable list.
- *
- * @return Nothing.
+ * Takes no parameters and returns no value.
  *
  * @par Globals
- * D_8009F800 - receives the new table pointer; the count word at +0 is zeroed.
- *
- * @par Control flow
- * Allocate 0x204 bytes from pool tag 2, store the pointer, clear the count, return. The allocation result is not checked.
- *
- * @par Calls
- * func_80017EBC - heap allocation from pool tag 2.
+ * Replaces gRegistryTable (D_8009F800) without reading its old value.
  *
  * @par Side effects
- * Consumes 0x204 bytes of the tag-2 pool; a previous table is leaked, so this has to run once per mission.
+ * Requests 0x204 bytes with pool tag 2 from gAllocMemory (func_80017EBC).
+ * Publishes the returned pointer, then writes zero to the 32-bit count at
+ * offset 0x00. Does not initialize the 128 pointer slots or free a previous
+ * table. The allocation result is not checked before the count store.
  *
  * @par Callers
- * Confirmed: func_80024A24 (0x80024C3C), the mission init.
+ * Confirmed: gInitializeMissionModule (func_80024A24), call at 0x80024C3C.
  */
 void gAllocSpawnRegistry(void)
 {

@@ -6,19 +6,22 @@ void gFreeBlitPools(void) __asm__("func_80077088");
 
 
 /**
- * @brief Releases the three fixed-size pools installed by func_80077050().
+ * @brief Delegates release of the three fixed pools used around blits.
  *
- * func_80017D20() frees D_8009FA4C, D_8009FAAC and D_8009F9D0 through the
- * shared deallocator. The pointers are not cleared, so the pair
- * func_80077050/80077088 must not be run twice without a new set-up in
- * between - which is exactly how the main loop uses them (set-up before the
- * blits, release after).
+ * Takes no parameters and returns no value.
  *
- * @return Nothing.
+ * @par Globals
+ * None accessed directly. The callee reads the fixed-pool pointers
+ * D_8009FA4C, D_8009FAAC, and D_8009F9D0.
+ *
+ * @par Side effects
+ * Calls gFreeFixedPools (func_80017D20) once with no arguments. The callee
+ * passes the three pointers to gFreeBlock in the above order without clearing
+ * their slots.
  *
  * @par Callers
- * func_80076A2C only, at the end of the boot sequence and after each frame
- * that drew something.
+ * Confirmed: gGameMain (func_80076A2C), calls at 0x80076BEC (after boot
+ * blits) and 0x80076E6C (after the front-end blit path).
  */
 void gFreeBlitPools(void)
 {
