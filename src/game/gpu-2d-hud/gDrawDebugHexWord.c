@@ -2,17 +2,7 @@
 extern void gDrawSevenSegmentChar(int, int, int) __asm__("func_800770A8");
 void gDrawDebugHexWord(int x, int y, unsigned int value) __asm__("func_80077278");
 
-void gDrawDebugHexWord(int x, int y, unsigned int value)
-{
-    int shift;
-    for (shift = 28; shift >= 0; shift -= 4) {
-        gDrawSevenSegmentChar(x, y, (value >> shift) & 15);
-        x += 7;
-    }
-}
-
 /**
- * @fn void gDrawDebugHexWord(int x, int y, unsigned int value)
  * @brief Prints a 32-bit value as eight hexadecimal digits.
  *
  * @param x Screen x coordinate of the first digit.
@@ -33,6 +23,20 @@ void gDrawDebugHexWord(int x, int y, unsigned int value)
  * @par Side effects
  * Issues eight draws through the digit renderer.
  *
+ * @par Confirmed
+ * Draws gDrawSevenSegmentChar(x, y, (value >> shift) & 15) from the
+ * most-significant nibble to the least-significant, with seven pixels
+ * between successive digits (the debug font uses an 8-by-8 digit cell).
+ *
  * @par Callers
  * Debug screen routines func_8007757C and func_800773D8.
  */
+
+void gDrawDebugHexWord(int x, int y, unsigned int value)
+{
+    int shift;
+    for (shift = 28; shift >= 0; shift -= 4) {
+        gDrawSevenSegmentChar(x, y, (value >> shift) & 15);
+        x += 7;
+    }
+}
