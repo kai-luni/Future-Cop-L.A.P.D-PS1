@@ -10,7 +10,22 @@ void gEndSubScreenFrame(void) __asm__("func_8001BBAC");
 /**
  * @brief Ends the frame in mode 0 and toggles the frame parity counter.
  *
+ * @param void No parameters.
  * @return Nothing.
+ *
+ * @par Globals
+ * D_8009F5C0 - sub-screen parity counter, incremented and wrapped.
+ *
+ * @par Control flow
+ * func_8001B4A8(0) first, then ++D_8009F5C0; a single branch wraps the
+ * counter to 0 when it reaches 2.
+ *
+ * @par Calls
+ * func_8001B4A8 (gSubmitRenderFrame) with mode 0.
+ *
+ * @par Side effects
+ * Ends the frame in mode 0 and advances the 0/1 parity in D_8009F5C0,
+ * wrapping 2 -> 0.
  *
  * @par Confirmed
  * func_8001B4A8(0) (frame end), then D_8009F5C0 increments and wraps

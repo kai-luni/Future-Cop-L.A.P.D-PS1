@@ -13,6 +13,7 @@ void gQueueDirectGpuDmaJob(s32 arg0, s32 arg1, s32 arg2) __asm__("func_80094A18"
  * @param arg0 Job callback function pointer passed as func to func_80094A3C.
  * @param arg1 Direct payload pointer forwarded as arg1 to func_80094A3C (uncopied).
  * @param arg2 Secondary context value forwarded as arg3 to func_80094A3C.
+ * @return Nothing (the job is queued or run by the callee).
  *
  * @par Globals
  * None directly; address is referenced in callback table D_8009DDA8 (+0x04 at 0x8009DDAC).

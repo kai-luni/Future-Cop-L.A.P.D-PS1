@@ -4,24 +4,36 @@
 extern void gRegisterFontBank(s32 value, s32 *source) __asm__("func_80048A14");
 void gLoadCfntResource(s32 *source) __asm__("func_80048E9C");
 
-
 /**
- * @brief Registers a font from an asset table entry: forwards the entry's
- *        first word and the entry itself to func_80048A14.
+ * @brief Registers a font from an asset table entry.
  *
- * @param source Asset entry; *source is the font id/format word.
+ * @param source Font descriptor whose first word is forwarded by value.
  * @return Nothing.
  *
+ * @par Globals
+ * None accessed directly.
+ *
+ * @par Control flow
+ * Reads the first word and unconditionally forwards it with the entry pointer.
+ *
+ * @par Calls
+ * gRegisterFontBank (func_80048A14).
+ *
+ * @par Side effects
+ * Does not write the descriptor; registration side effects belong to the callee.
+ *
  * @par Confirmed
- * Single call func_80048A14(*source, source); no other code.
+ * The sole call is gRegisterFontBank(*source, source): the first word
+ * supplies the font source header pointer, and the entry is the owner.
  *
  * @par Likely role
- * The font case of the asset loader dispatcher func_80024EC8: each loaded
- * font asset is handed to the registration helper with its descriptor.
+ * Adapter for the Cfnt asset case in func_80024EC8, handing the font
+ * source and its owning descriptor to the registration helper.
  *
  * @par Callers
- * func_80024EC8.
+ * Asset dispatch in func_80024EC8.
  */
+
 void gLoadCfntResource(s32 *source)
 {
     gRegisterFontBank(*source, source);

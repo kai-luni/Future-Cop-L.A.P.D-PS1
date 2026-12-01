@@ -10,12 +10,13 @@ void gInstallGpuQueueDmaCallback(void) __asm__("func_80095808");
  * Invokes func_800914E0(2, func_80094CEC) so D_8009DD10->callback (func_80091E8C) registers func_80094CEC to drain the D_800A9450 GPU/DMA2 queue on completion. Callers func_800953F0, func_800954DC, func_800955C8, and func_8009570C also pass func_80095808 as a literal callback argument to func_800914E0.
  *
  * @param void No parameters.
+ * @return Nothing.
  *
  * @par Globals
  * None directly; func_800914E0 dispatches through D_8009DD10->callback.
  *
  * @par Control flow
- * Loads func_80094CEC address into $a1, passes 2 in $a0, and calls func_800914E0.
+ * Loads the func_80094CEC address into $5 (forwarded as $a1), passes 2 in $a0, and calls func_800914E0.
  *
  * @par Calls
  * func_800914E0 - invokes D_8009DD10->callback(2, func_80094CEC) to install the DMA2 handler.

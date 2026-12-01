@@ -13,20 +13,36 @@ extern Context *gVramWriteCallback __asm__("D_8009DDE8");
 extern void gMemset(u8 *, int, unsigned int) __asm__("func_80095830");
 void gSetDispMask(s32 arg0) __asm__("func_80092BF4");
 
-
 /**
- * @brief Flushes or resets the GPU command queue, depending on the argument.
+ * @brief Sets the GPU display mask and clears cached state when disabling output.
  *
- * @param arg0 0 = reset path, non-zero = flush path.
+ * @param arg0 Zero disables output; any nonzero value enables it.
  * @return Nothing.
  *
+ * @par Globals
+ * Reads gGpuDebugLevel (D_8009DDF2), gSetDisplayMaskTraceFormat (D_80012A30),
+ * gLogPrintf (D_8009DDEC), and gVramWriteCallback (D_8009DDE8).
+ *
+ * @par Control flow
+ * Traces first if the debug level is at least two. If arg0 is zero, fills the
+ * 0x14 bytes at gGpuDebugLevel + 0x6A with 0xFF. Dispatches 0x03000001
+ * for zero or 0x03000000 for nonzero.
+ *
+ * @par Calls
+ * Calls gLogPrintf first if tracing is enabled, then gMemset
+ * (func_80095830) if disabling output. Finally calls the command
+ * callback at offset 0x10 of the GPU context.
+ *
+ * @par Side effects
+ * May emit a debug trace and overwrite the cache block. Always sends one GP1
+ * display-enable command through the callback.
+ *
  * @par Confirmed
- * 1. Debug hook when the library level byte D_8009DDF2[0] >= 2.
- * 2. On arg0 == 0 the 0x14-byte block at D_8009DDF2 + 0x6A is filled with -1
- *    (func_80095830, i.e. "no command pending").
- * 3. The command word is 0x3000000 for the flush path and 0x3000001 for the reset
- *    path; it is handed to D_8009DDE8->fn.
+ * D_8009DDF2[0] >= 2 enables the debug hook. Disabling output fills the
+ * 0x14-byte cache at D_8009DDF2 + 0x6A with -1. The callback receives
+ * GP1 word 0x03000001 when disabling or 0x03000000 when enabling.
  */
+
 void gSetDispMask(s32 arg0)
 {
     register u8 *p __asm__("$17") = gGpuDebugLevel;

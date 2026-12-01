@@ -18,6 +18,18 @@ void gPresentInteractiveScreenFrame(void) __asm__("func_80027EBC");
  * @par Globals
  * None directly. The two callees own asset and draw state.
  *
+ * @par Control flow
+ * Straight line, no branching: gLoadQueuedAssets() first, then
+ * func_8001B4A8(0x1) - the opposite order of func_80025348.
+ *
+ * @par Calls
+ * func_80024EC8 (gLoadQueuedAssets) with no arguments.
+ * func_8001B4A8 (gSubmitRenderFrame) with mode 1.
+ *
+ * @par Side effects
+ * Dispatches the queued assets and presents the interactive frame; this
+ * unit itself writes no global.
+ *
  * @par Callers
  * Direct calls from gRunInteractiveScreenLoop (func_80027EE4).
  *
