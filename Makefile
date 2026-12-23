@@ -535,8 +535,8 @@ host-leaf-formats-graphics:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_formats_graphics
 
 # Hardware-free tranche 1 leaf suite (25 unchanged original functions); missing tools fail.
-.PHONY: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-cd-r5 host-leaf-spu-r5 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-sound-r5 host-leaf-cleanup-r6 host-leaf-scene-r6 host-leaf-plat-r7 host-leaf-menu-r7 host-leaf-hud-r7
-check: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-cd-r5 host-leaf-spu-r5 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-sound-r5 host-leaf-cleanup-r6 host-leaf-scene-r6 host-leaf-plat-r7 host-leaf-menu-r7 host-leaf-hud-r7
+.PHONY: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-cd-r5 host-leaf-spu-r5 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-sound-r5 host-leaf-cleanup-r6 host-leaf-scene-r6 host-leaf-plat-r7 host-leaf-menu-r7 host-leaf-hud-r7 host-leaf-entity-r8 host-leaf-queue-r8
+check: host-leaf-hw-free-a host-leaf-hw-free-b host-leaf-cd-r3 host-leaf-res-r3 host-leaf-boot-r3 host-leaf-hud-r3 host-leaf-stream-r4 host-leaf-ui-r4 host-leaf-scene-r4 host-leaf-effects-r4 host-leaf-boot-r4 host-leaf-hud-r4 host-leaf-ai-r4 host-leaf-res-r4 host-leaf-cd-r5 host-leaf-spu-r5 host-leaf-vsound-r5 host-leaf-movie-r5 host-leaf-sound-r5 host-leaf-cleanup-r6 host-leaf-scene-r6 host-leaf-plat-r7 host-leaf-menu-r7 host-leaf-hud-r7 host-leaf-entity-r8 host-leaf-queue-r8
 
 host-leaf-hw-free-a:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_hw_free_a
@@ -662,3 +662,15 @@ host-leaf-menu-r7:
 # Round 7, gpu-2d-hud font/display/draw band: six unchanged original functions; missing tools fail.
 host-leaf-hud-r7:
 	$(PYTHON) tools/host_leaf_suite.py report leaf_hud_r7
+
+# Round 8, entity/gameplay band: area damage, collision pairs, spawn slots,
+# entity lifecycle, cell visibility, screen countdown (17 unchanged original
+# functions, same-band callees linked for real); missing tools fail.
+host-leaf-entity-r8:
+	$(PYTHON) tools/host_leaf_suite.py report leaf_entity_r8
+
+# Round 8, queue/resource/menu band: module read rings, sound bank and CVK
+# registration, menu panels, card/profile names, pacing (21 unchanged original
+# functions, same-band callees linked for real); missing tools fail.
+host-leaf-queue-r8:
+	$(PYTHON) tools/host_leaf_suite.py report leaf_queue_r8
