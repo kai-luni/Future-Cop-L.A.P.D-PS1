@@ -29,8 +29,9 @@
  * dereference are relocated by the same -0x70000000 offset. The window above
  * the image (0x8009F800..) is retail BSS and starts zeroed.
  *
- * Stubs (not part of the parity claim): func_80078650 (menu push) only
- * records its argument; func_80046C84 (sound) records the id;
+ * Stubs (not part of the parity claim): func_80078650 (menu push) records its
+ * argument and mirrors the depth clear of gActivateMenuPanel.c:67-68;
+ * func_80046C84 (sound) records the id;
  * func_80078B34/func_8007B460 (drawing) count calls; func_8008CCA0 and
  * func_8008CCB0 are the BIOS A(0x17) strcmp and A(0x19) strcpy thunks
  * (asm/us/main.s), implemented here with the same semantics.
@@ -109,7 +110,13 @@ static void reloc(u32 a) { wr32(a, to_host(rd32(a))); }
 /* ---- stub event recorders ---- */
 static u32 gLastPush; static int gPushes; static long gLastSfx; static int gSfxs;
 static int gPrompts; static int gSlotDraws; static long gRet;
-void func_80078650(void *menu, s32 arg1) { gLastPush = to_retail((u32)menu); gPushes++; }
+/* gActivateMenuPanel also clears both depth bytes (gActivateMenuPanel.c:67-68,
+ * gPlayerMenuDepth = 0 and D_8009F8C1 = 0) before returning; the recorder mirrors
+ * that clear so the shared vectors observe the activated panel's state. */
+void func_80078650(void *menu, s32 arg1) {
+    gLastPush = to_retail((u32)menu); gPushes++;
+    mem(0x8009F8C0)[0] = 0; mem(0x8009F8C1)[0] = 0;
+}
 s32 func_80046C84(s32 id, s32 arg1) { gLastSfx = id; gSfxs++; return 0; }
 void func_80078B34(s32 a, s32 b, s32 c) { gPrompts++; }
 void func_8007B460(s32 a) { gSlotDraws++; }
